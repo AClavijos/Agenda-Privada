@@ -855,7 +855,9 @@ function startCloud(user){
   setTimeout(()=>{ if(!S.ready){ S.ready=true; S.syncErr=S.syncErr||t('El servidor tarda en responder.'); render(); } },8000);
   subscribe(); flush();
   const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'Europe/Madrid';
-  setTimeout(()=>{ if(S.mode==='cloud'&&(S.settings.tz!==tz||(!S.settings.lang))) saveSettings({tz,lang:S.settings.lang||LANG}); Push.refresh(); },1500);
+  // solo cuando ya tenemos los ajustes de la nube (si no, un dispositivo nuevo podría pisarlos con ajustes vacíos)
+  const tzCheck=()=>{ if(S.mode!=='cloud') return; if(!S.lastSync){ setTimeout(tzCheck,1500); return; } if(S.settings.tz!==tz||!S.settings.lang) saveSettings({tz,lang:S.settings.lang||LANG}); Push.refresh(); };
+  setTimeout(tzCheck,1500);
 }
 function stopCloud(){
   SB.gen++; if(SB.channel){ try{SB.client.removeChannel(SB.channel);}catch(e){} SB.channel=null; }
